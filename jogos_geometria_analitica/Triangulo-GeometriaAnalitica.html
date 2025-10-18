@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Área do Triângulo - Geometria Analítica</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --cor-turquesa: #00CEC9;
+            --cor-verde-lima: #A8E6CF;
+            --cor-amarelo: #FFE66D;
+            --cor-laranja: #FF8B4D;
+            --cor-rosa: #FF6B9D;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, var(--cor-turquesa) 0%, var(--cor-verde-lima) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        #introModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        #introModal.hidden {
+            display: none;
+        }
+
+        .intro-content {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .intro-content h1 {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--cor-turquesa), var(--cor-rosa));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .intro-content h2 {
+            font-size: 20px;
+            color: var(--cor-turquesa);
+            margin: 25px 0 15px 0;
+            font-weight: 700;
+        }
+
+        .intro-content p, .intro-content ol, .intro-content li {
+            color: #555;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .intro-content ol {
+            margin: 15px 0 15px 25px;
+        }
+
+        .intro-content li {
+            margin: 10px 0;
+        }
+
+        .formula-section {
+            background: linear-gradient(135deg, rgba(255, 230, 109, 0.2), rgba(255, 139, 77, 0.2));
+            border: 2px solid var(--cor-laranja);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .formula-big {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .matrix-visual {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 20px;
+        }
+
+        .matrix-bracket-big {
+            font-size: 80px;
+            font-weight: 300;
+            color: var(--cor-turquesa);
+            line-height: 0.7;
+        }
+
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px 20px;
+            margin: 0 15px;
+            text-align: center;
+        }
+
+        .matrix-cell-big {
+            font-weight: 600;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .example-box {
+            background: rgba(0, 206, 201, 0.1);
+            border-left: 4px solid var(--cor-turquesa);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .example-box h3 {
+            color: var(--cor-turquesa);
+            margin-bottom: 10px;
+        }
+
+        .start-button {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--cor-turquesa), var(--cor-rosa));
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .start-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 206, 201, 0.4);
+        }
+
+        .container {
+            display: none;
+            flex-direction: row;
+            gap: 30px;
+            width: 95%;
+            max-width: 1400px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .canvas-area {
+            flex: 1.2;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .canvas-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--cor-turquesa), var(--cor-rosa));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .canvas-subtitle {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        canvas {
+            border: 3px solid var(--cor-verde-lima);
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            max-width: 100%;
+        }
+
+        .sidebar {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            overflow-y: auto;
+            max-height: calc(100vh - 40px);
+        }
+
+        .sidebar h2 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, var(--cor-turquesa), var(--cor-rosa));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .formula-box {
+            background: linear-gradient(135deg, rgba(255, 230, 109, 0.15), rgba(255, 139, 77, 0.15));
+            border: 2px solid var(--cor-laranja);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .formula-box h3 {
+            color: var(--cor-laranja);
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .formula {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .matrix-display {
+            display: inline-flex;
+            align-items: center;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+        }
+
+        .matrix-bracket {
+            font-size: 60px;
+            font-weight: 300;
+            color: var(--cor-turquesa);
+            line-height: 0.8;
+        }
+
+        .matrix-content {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px 15px;
+            margin: 0 10px;
+            text-align: center;
+        }
+
+        .matrix-cell {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .section-box {
+            background: linear-gradient(135deg, rgba(168, 230, 207, 0.2), rgba(0, 206, 201, 0.2));
+            border: 2px solid var(--cor-verde-lima);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .section-box h3 {
+            color: var(--cor-turquesa);
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        #inputs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 15px 0;
+        }
+
+        .vertex-input {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 2px solid var(--cor-verde-lima);
+            padding: 15px 10px;
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+
+        .vertex-input:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+            border-color: var(--cor-turquesa);
+        }
+
+        .vertex-input label {
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 10px;
+            color: var(--cor-turquesa);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            margin: 5px 0;
+        }
+
+        .input-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            width: 18px;
+        }
+
+        input[type="number"] {
+            width: 65px;
+            padding: 8px;
+            text-align: center;
+            border: 2px solid var(--cor-verde-lima);
+            border-radius: 10px;
+            background-color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--cor-turquesa);
+            box-shadow: 0 0 0 3px rgba(0, 206, 201, 0.1);
+            transform: scale(1.05);
+        }
+
+        .area-input-section {
+            background: linear-gradient(135deg, rgba(255, 139, 77, 0.2), rgba(255, 107, 157, 0.2));
+            border: 2px solid var(--cor-rosa);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .area-input-section h3 {
+            color: var(--cor-rosa);
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .area-input-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .area-input-group label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        #areaInput {
+            width: 120px;
+            padding: 12px;
+            font-size: 18px;
+            text-align: center;
+            border: 3px solid var(--cor-rosa);
+            border-radius: 12px;
+            font-weight: 700;
+            background: white;
+        }
+
+        #areaInput:focus {
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(255, 107, 157, 0.2);
+            transform: scale(1.05);
+        }
+
+        button {
+            padding: 14px 24px;
+            background: linear-gradient(135deg, var(--cor-turquesa), var(--cor-verde-lima));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(0, 206, 201, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 206, 201, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        #verifyCoords {
+            background: linear-gradient(135deg, var(--cor-verde-lima), var(--cor-amarelo));
+        }
+
+        #verifyArea {
+            background: linear-gradient(135deg, var(--cor-laranja), var(--cor-rosa));
+        }
+
+        #newTriangle {
+            background: linear-gradient(135deg, var(--cor-amarelo), var(--cor-laranja));
+        }
+
+        #message {
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #message.success {
+            background: linear-gradient(135deg, var(--cor-verde-lima), var(--cor-turquesa));
+            color: white;
+            border: 2px solid var(--cor-turquesa);
+            animation: pulse 0.6s ease-in-out;
+        }
+
+        #message.error {
+            background: linear-gradient(135deg, #ffebee, #ffcdd2);
+            color: #c62828;
+            border: 2px solid #ef5350;
+        }
+
+        #message.partial {
+            background: linear-gradient(135deg, rgba(255, 230, 109, 0.3), rgba(255, 139, 77, 0.3));
+            color: #d84315;
+            border: 2px solid var(--cor-laranja);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        .stats-box {
+            background: linear-gradient(135deg, rgba(0, 206, 201, 0.1), rgba(255, 107, 157, 0.1));
+            border-radius: 12px;
+            padding: 18px;
+            margin: 20px 0;
+            display: flex;
+            justify-content: space-around;
+            border: 2px solid var(--cor-turquesa);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--cor-turquesa), var(--cor-rosa));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #666;
+            text-transform: uppercase;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            #inputs {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<a href="menu_jogos_geometria_determinantes.html" class="back-button">⬅️ Voltar ao Menu</a>
+<style>
+.back-button {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    color: white;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    z-index: 9999;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.back-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+}
+</style>
+
+    <div id="introModal">
+        <div class="intro-content">
+            <h1>📐 Área do Triângulo por Determinante</h1>
+            
+            <h2>🎯 Objetivo do Jogo</h2>
+            <p>Você irá observar triângulos desenhados no plano cartesiano. Seu desafio é identificar as coordenadas de cada vértice e calcular a área do triângulo usando a fórmula do determinante de matriz.</p>
+
+            <h2>📋 Como Jogar</h2>
+            <ol>
+                <li><strong>Observe</strong> o triângulo desenhado no plano cartesiano</li>
+                <li><strong>Identifique</strong> as coordenadas (X, Y) de cada vértice (A, B, C)</li>
+                <li><strong>Digite</strong> as coordenadas nos campos e clique em "Verificar Coordenadas"</li>
+                <li><strong>Calcule</strong> a área usando a fórmula do determinante</li>
+                <li><strong>Digite</strong> a área calculada e clique em "Verificar Área"</li>
+            </ol>
+
+            <h2>📊 Fórmula da Área por Determinante</h2>
+            <div class="formula-section">
+                <p style="color: #666; margin-bottom: 15px;">A área de um triângulo com vértices A(x₁, y₁), B(x₂, y₂) e C(x₃, y₃) é calculada por:</p>
+                
+                <div class="formula-big">
+                    Área = ½ · |D|
+                </div>
+                
+                <p style="color: #666; margin: 15px 0;">onde D é o determinante da matriz 3×3:</p>
+                
+                <div class="matrix-visual">
+                    <span class="matrix-bracket-big">|</span>
+                    <div class="matrix-grid">
+                        <span class="matrix-cell-big">x<sub>A</sub></span>
+                        <span class="matrix-cell-big">y<sub>A</sub></span>
+                        <span class="matrix-cell-big">1</span>
+                        <span class="matrix-cell-big">x<sub>B</sub></span>
+                        <span class="matrix-cell-big">y<sub>B</sub></span>
+                        <span class="matrix-cell-big">1</span>
+                        <span class="matrix-cell-big">x<sub>C</sub></span>
+                        <span class="matrix-cell-big">y<sub>C</sub></span>
+                        <span class="matrix-cell-big">1</span>
+                    </div>
+                    <span class="matrix-bracket-big">|</span>
+                </div>
+
+                <div class="example-box">
+                    <h3>💡 Como calcular o determinante:</h3>
+                    <p style="line-height: 1.8; color: #555;">
+                        <strong>D = x<sub>A</sub>(y<sub>B</sub> - y<sub>C</sub>) + x<sub>B</sub>(y<sub>C</sub> - y<sub>A</sub>) + x<sub>C</sub>(y<sub>A</sub> - y<sub>B</sub>)</strong>
+                    </p>
+                    <p style="margin-top: 15px; color: #666; font-size: 14px;">
+                        Depois, aplique: <strong>Área = ½ · |D|</strong> (o valor absoluto de D dividido por 2)
+                    </p>
+                </div>
+            </div>
+
+            <button class="start-button" id="startBtn">🚀 Começar o Jogo</button>
+        </div>
+    </div>
+
+    <div class="container" id="gameContainer">
+        <div class="canvas-area">
+            <div class="canvas-title">📐 Área do Triângulo por Determinante</div>
+            <div class="canvas-subtitle">Identifique as coordenadas e calcule a área usando matrizes</div>
+            <canvas id="canvas" width="700" height="600"></canvas>
+        </div>
+
+        <div class="sidebar">
+            
+            <div class="section-box">
+                <h3>✏️ Etapa 1: Digite as Coordenadas</h3>
+                <div id="inputs">
+                    <div class="vertex-input">
+                        <label>🔴 Vértice A</label>
+                        <div class="input-group">
+                            <span class="input-label">X:</span>
+                            <input type="number" id="v1x" step="1">
+                        </div>
+                        <div class="input-group">
+                            <span class="input-label">Y:</span>
+                            <input type="number" id="v1y" step="1">
+                        </div>
+                    </div>
+                    <div class="vertex-input">
+                        <label>🔵 Vértice B</label>
+                        <div class="input-group">
+                            <span class="input-label">X:</span>
+                            <input type="number" id="v2x" step="1">
+                        </div>
+                        <div class="input-group">
+                            <span class="input-label">Y:</span>
+                            <input type="number" id="v2y" step="1">
+                        </div>
+                    </div>
+                    <div class="vertex-input">
+                        <label>🟢 Vértice C</label>
+                        <div class="input-group">
+                            <span class="input-label">X:</span>
+                            <input type="number" id="v3x" step="1">
+                        </div>
+                        <div class="input-group">
+                            <span class="input-label">Y:</span>
+                            <input type="number" id="v3y" step="1">
+                        </div>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 15px;">
+                    <button id="verifyCoords">✓ Verificar Coordenadas</button>
+                </div>
+            </div>
+
+            <div class="area-input-section">
+                <h3>📊 Etapa 2: Calcule a Área</h3>
+                <p style="color: #666; font-size: 13px; margin-bottom: 12px;">
+                    Use a fórmula do determinante acima
+                </p>
+                <div class="area-input-group">
+                    <label>Área =</label>
+                    <input type="number" id="areaInput" step="0.5">
+                    <span style="font-weight: 600; color: #333;">u²</span>
+                </div>
+                <div style="text-align: center; margin-top: 15px;">
+                    <button id="verifyArea">✓ Verificar Área</button>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin: 20px 0;">
+                <button id="newTriangle">🔄 Novo Triângulo</button>
+            </div>
+
+            <div id="message"></div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const scale = 50;
+        const offsetX = canvas.width / 2;
+        const offsetY = canvas.height / 2;
+
+        let targetTriangle = [];
+        let userTriangle = [];
+        let targetArea = 0;
+        let attempts = 0;
+        let successes = 0;
+        let coordsVerified = false;
+
+        const vertexColors = ['#FF6B9D', '#FF8B4D', '#00CEC9'];
+
+        document.getElementById('startBtn').addEventListener('click', function() {
+            document.getElementById('introModal').classList.add('hidden');
+            document.getElementById('gameContainer').style.display = 'flex';
+            newTriangle();
+        });
+
+        document.getElementById('verifyCoords').addEventListener('click', verifyCoordinates);
+        document.getElementById('verifyArea').addEventListener('click', verifyArea);
+        document.getElementById('newTriangle').addEventListener('click', newTriangle);
+
+        function generateRandomTriangle() {
+            const points = [];
+            let validTriangle = false;
+            
+            while (!validTriangle) {
+                points.length = 0;
+                
+                for (let i = 0; i < 3; i++) {
+                    const x = Math.floor(Math.random() * 13) - 6;
+                    const y = Math.floor(Math.random() * 11) - 5;
+                    points.push({x, y});
+                }
+                
+                const area = calculateArea(points);
+                if (area >= 2 && area <= 30) {
+                    validTriangle = true;
+                }
+            }
+            
+            return points;
+        }
+
+        function calculateArea(points) {
+            const x1 = points[0].x, y1 = points[0].y;
+            const x2 = points[1].x, y2 = points[1].y;
+            const x3 = points[2].x, y3 = points[2].y;
+            
+            const det = x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2);
+            return Math.abs(det) / 2;
+        }
+
+        function newTriangle() {
+            targetTriangle = generateRandomTriangle();
+            userTriangle = [];
+            targetArea = calculateArea(targetTriangle);
+            coordsVerified = false;
+            resetInputs();
+            drawCanvas();
+            updateStatsDisplay();
+            
+            const msg = document.getElementById('message');
+            msg.textContent = '🎯 Novo triângulo gerado! Identifique as coordenadas primeiro.';
+            msg.className = '';
+        }
+
+        function resetInputs() {
+            ['v1x', 'v1y', 'v2x', 'v2y', 'v3x', 'v3y', 'areaInput'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+        }
+
+        function verifyCoordinates() {
+            const v1x = parseInt(document.getElementById('v1x').value);
+            const v1y = parseInt(document.getElementById('v1y').value);
+            const v2x = parseInt(document.getElementById('v2x').value);
+            const v2y = parseInt(document.getElementById('v2y').value);
+            const v3x = parseInt(document.getElementById('v3x').value);
+            const v3y = parseInt(document.getElementById('v3y').value);
+
+            if (isNaN(v1x) || isNaN(v1y) || isNaN(v2x) || isNaN(v2y) || isNaN(v3x) || isNaN(v3y)) {
+                const msg = document.getElementById('message');
+                msg.textContent = '❌ Por favor, preencha todas as coordenadas!';
+                msg.className = 'error';
+                return;
+            }
+
+            userTriangle = [
+                {x: v1x, y: v1y},
+                {x: v2x, y: v2y},
+                {x: v3x, y: v3y}
+            ];
+
+            const allCorrect = userTriangle.every((point, index) => 
+                point.x === targetTriangle[index].x && point.y === targetTriangle[index].y
+            );
+
+            drawCanvas();
+
+            const msg = document.getElementById('message');
+            if (allCorrect) {
+                coordsVerified = true;
+                msg.textContent = '✅ Coordenadas corretas! Agora calcule a área.';
+                msg.className = 'success';
+            } else {
+                coordsVerified = false;
+                msg.textContent = '❌ Coordenadas incorretas. Observe o triângulo tracejado que você desenhou (linha pontilhada) e tente novamente!';
+                msg.className = 'error';
+            }
+        }
+
+        function updateStatsDisplay() {
+            const elAttempts = document.getElementById('attempts');
+            const elSuccesses = document.getElementById('successes');
+            const elAccuracy = document.getElementById('accuracy');
+
+            if (elAttempts) elAttempts.textContent = attempts;
+            if (elSuccesses) elSuccesses.textContent = successes;
+            if (elAccuracy) elAccuracy.textContent = (attempts === 0) ? '0%' : Math.round((successes / attempts) * 100) + '%';
+        }
+
+        function verifyArea() {
+            // Ensure user checked coordinates first
+            if (!coordsVerified) {
+                const msg = document.getElementById('message');
+                msg.textContent = '⚠️ Primeiro verifique as coordenadas!';
+                msg.className = 'partial';
+                return;
+            }
+
+            const userArea = parseFloat(document.getElementById('areaInput').value);
+
+            if (isNaN(userArea)) {
+                const msg = document.getElementById('message');
+                msg.textContent = '❌ Por favor, digite a área calculada!';
+                msg.className = 'error';
+                return;
+            }
+
+            attempts++;
+
+            // Compare with a small tolerance to allow rounding differences
+            const tolerance = 0.05; // aceita pequenas diferenças
+            const difference = Math.abs(userArea - targetArea);
+
+            const msg = document.getElementById('message');
+
+            if (difference <= tolerance) {
+                successes++;
+                msg.textContent = `🎉 Parabéns! Área correta: ${targetArea.toFixed(2)} u²`;
+                msg.className = 'success';
+            } else {
+                msg.textContent = `❌ Área incorreta. A área correta é ${targetArea.toFixed(2)} u². Tente novamente!`;
+                msg.className = 'error';
+            }
+
+            updateStatsDisplay();
+        }
+
+        function drawCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawGrid();
+            drawTriangle(targetTriangle, false);
+            
+            if (userTriangle.length === 3) {
+                drawTriangle(userTriangle, true);
+            }
+        }
+
+        function drawGrid() {
+            ctx.strokeStyle = '#E8E8E8';
+            ctx.lineWidth = 1;
+            
+            for (let i = -14; i <= 14; i++) {
+                ctx.beginPath();
+                ctx.moveTo(offsetX + i * scale, 0);
+                ctx.lineTo(offsetX + i * scale, canvas.height);
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.moveTo(0, offsetY + i * scale);
+                ctx.lineTo(canvas.width, offsetY + i * scale);
+                ctx.stroke();
+            }
+            
+            ctx.strokeStyle = '#999';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(offsetX, 0);
+            ctx.lineTo(offsetX, canvas.height);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(0, offsetY);
+            ctx.lineTo(canvas.width, offsetY);
+            ctx.stroke();
+            
+            ctx.fillStyle = '#666';
+            ctx.font = '12px Inter';
+            ctx.textAlign = 'center';
+            
+            for (let i = -6; i <= 6; i++) {
+                if (i !== 0) {
+                    ctx.fillText(i, offsetX + i * scale, offsetY + 20);
+                }
+            }
+            
+            ctx.textAlign = 'right';
+            for (let i = -5; i <= 5; i++) {
+                if (i !== 0) {
+                    ctx.fillText(-i, offsetX - 10, offsetY + i * scale + 5);
+                }
+            }
+            
+            ctx.fillText('0', offsetX - 10, offsetY + 20);
+        }
+
+        function drawTriangle(points, isDashed) {
+            if (!points || points.length < 3) return;
+
+            if (isDashed) {
+                ctx.setLineDash([10, 5]);
+                ctx.strokeStyle = '#FF6B9D';
+                ctx.lineWidth = 3;
+                ctx.globalAlpha = 0.6;
+            } else {
+                ctx.setLineDash([]);
+                ctx.strokeStyle = '#00CEC9';
+                ctx.lineWidth = 3;
+                ctx.globalAlpha = 1;
+            }
+            
+            ctx.beginPath();
+            ctx.moveTo(offsetX + points[0].x * scale, offsetY - points[0].y * scale);
+            ctx.lineTo(offsetX + points[1].x * scale, offsetY - points[1].y * scale);
+            ctx.lineTo(offsetX + points[2].x * scale, offsetY - points[2].y * scale);
+            ctx.closePath();
+            ctx.stroke();
+            
+            if (!isDashed) {
+                ctx.fillStyle = 'rgba(0, 206, 201, 0.1)';
+                ctx.fill();
+            }
+            
+            ctx.globalAlpha = 1;
+            ctx.setLineDash([]);
+            
+            points.forEach((point, index) => {
+                const x = offsetX + point.x * scale;
+                const y = offsetY - point.y * scale;
+                
+                ctx.fillStyle = isDashed ? '#FF6B9D' : vertexColors[index];
+                ctx.beginPath();
+                ctx.arc(x, y, isDashed ? 6 : 8, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                if (!isDashed) {
+                    ctx.fillStyle = '#333';
+                    ctx.font = 'bold 14px Inter';
+                    ctx.textAlign = 'center';
+                    const label = ['A', 'B', 'C'][index];
+                    ctx.fillText(label, x, y - 15);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

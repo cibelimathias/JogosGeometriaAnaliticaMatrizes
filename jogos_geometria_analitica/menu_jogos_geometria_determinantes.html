@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogos de Geometria Analítica e Determinantes</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap');
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            height: calc(100vh - 40px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: stretch;
+            gap: 20px;
+        }
+        header {
+            text-align: center;
+            animation: fadeInDown 0.6s ease;
+        }
+        h1 {
+            font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+            font-weight: 800;
+            color: white;
+            margin: 8px 0;
+            line-height: 1.1;
+            text-shadow: 0 4px 14px rgba(0,0,0,0.3);
+        }
+        .subtitle {
+            font-size: clamp(0.9rem, 1.8vw, 1.2rem);
+            color: rgba(255,255,255,0.95);
+            font-weight: 300;
+            margin-bottom: 8px;
+        }
+        .games-area {
+            flex: 1 1 auto;
+            display: flex;
+            gap: 20px;
+            align-items: stretch;
+            justify-content: space-between;
+        }
+        .game-card {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex: 1 1 0;
+            padding: 16px;
+        }
+        .step-marker {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px 20px 20px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+            flex-shrink: 0;
+            transform: rotate(-15deg);
+        }
+        .step-marker-content { transform: rotate(15deg); text-align: center; }
+        .step-number { font-size: 0.7rem; opacity: 0.9; }
+        .step-main { font-size: 1.3rem; line-height: 1; }
+        .game-content {
+            background: rgba(255,255,255,0.95);
+            border-radius: 18px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            min-width: 0;
+        }
+        .game-icon { font-size: 1.8rem; }
+        .game-title {
+            font-size: clamp(1.1rem, 2vw, 1.4rem);
+            font-weight: 700;
+            margin: 0;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .game-description {
+            color: #444;
+            font-size: clamp(0.8rem, 1.4vw, 1rem);
+            line-height: 1.4;
+        }
+        .game-features { display:flex; gap:10px; flex-wrap:wrap; }
+        .feature-tag {
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: rgba(102,126,234,0.1);
+            color: #333;
+            border: 1px solid rgba(102,126,234,0.2);
+        }
+        .play-button {
+            align-self: start;
+            padding: 10px 18px;
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display:inline-flex; align-items:center; gap:8px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 8px 20px rgba(102,126,234,0.35);
+        }
+        footer {
+            text-align: center;
+            color: rgba(255,255,255,0.9);
+            font-size: 0.9rem;
+            padding: 6px 0;
+        }
+        .game-card:nth-child(1) .step-marker{ background: linear-gradient(135deg,#667eea,#764ba2);} 
+        .game-card:nth-child(2) .step-marker{ background: linear-gradient(135deg,#f093fb,#f5576c);} 
+        .game-card:nth-child(3) .step-marker{ background: linear-gradient(135deg,#4facfe,#00f2fe);} 
+        .game-card:nth-child(2) .play-button{ background: linear-gradient(135deg,#f093fb,#f5576c);} 
+        .game-card:nth-child(3) .play-button{ background: linear-gradient(135deg,#4facfe,#00f2fe);} 
+        @media (max-width: 980px) {
+            .container { max-width: 1000px; }
+            .games-area { gap: 14px; }
+            .game-card { gap: 10px; }
+            .step-marker{ width:70px; height:70px; }
+            .game-content{ padding:14px; }
+        }
+        @media (max-width: 720px) {
+            .games-area { flex-direction: column; align-items: stretch; }
+            .step-marker{ align-self:center; transform: none; }
+            .step-marker-content{ transform: none; }
+            .play-button{ align-self:center; }
+        }
+        @keyframes fadeInDown { from{opacity:0; transform:translateY(-10px);} to{opacity:1; transform:none;} }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Jogos envolvendo Geometria Analítica e Determinantes</h1>
+            <p class="subtitle">Atividades interativas para praticar coordenadas, áreas e cálculo de determinantes</p>
+        </header>
+
+        <main class="games-area">
+            <div class="game-card">
+                <div class="step-marker">
+                    <div class="step-marker-content">
+                        <div class="step-number">JOGO</div>
+                        <div class="step-main">01</div>
+                    </div>
+                </div>
+                <div class="game-content">
+                    <div class="game-icon">🎴</div>
+                    <h2 class="game-title">Memória Cartesiana</h2>
+                    <p class="game-description">Teste sua memória com coordenadas e notação matricial — encontre pares A<sub>ij</sub> em matrizes.</p>
+                    <div class="game-features">
+                        <span class="feature-tag">Matrizes</span>
+                        <span class="feature-tag">Memória</span>
+                        <span class="feature-tag">Ajudas</span>
+                    </div>
+                    <a href="MatrizDaMemoria.html (3).html" class="play-button">▶ Jogar</a>
+                </div>
+            </div>
+
+            <div class="game-card">
+                <div class="step-marker">
+                    <div class="step-marker-content">
+                        <div class="step-number">JOGO</div>
+                        <div class="step-main">02</div>
+                    </div>
+                </div>
+                <div class="game-content">
+                    <div class="game-icon">💣</div>
+                    <h2 class="game-title">Desarme a Bomba</h2>
+                    <p class="game-description">Calcule determinantes para desarmar a bomba — escolha entre níveis e treine rapidez e precisão.</p>
+                    <div class="game-features">
+                        <span class="feature-tag">Determinantes</span>
+                        <span class="feature-tag">Contra o tempo</span>
+                        <span class="feature-tag">3 níveis</span>
+                    </div>
+                    <a href="DesarmeBombaDescriminante.html" class="play-button">▶ Jogar</a>
+                </div>
+            </div>
+
+            <div class="game-card">
+                <div class="step-marker">
+                    <div class="step-marker-content">
+                        <div class="step-number">JOGO</div>
+                        <div class="step-main">03</div>
+                    </div>
+                </div>
+                <div class="game-content">
+                    <div class="game-icon">📐</div>
+                    <h2 class="game-title">Área do Triângulo</h2>
+                    <p class="game-description">Identifique coordenadas no plano e calcule áreas usando determinantes de matrizes 3×3.</p>
+                    <div class="game-features">
+                        <span class="feature-tag">Geometria Analítica</span>
+                        <span class="feature-tag">Áreas</span>
+                        <span class="feature-tag">Coordenadas</span>
+                    </div>
+                    <a href="Triangulo-GeometriaAnalitica.html" class="play-button">▶ Jogar</a>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            ✨ Desenvolvido para aprender Geometria Analítica e Determinantes de forma prática
+        </footer>
+    </div>
+</body>
+</html>

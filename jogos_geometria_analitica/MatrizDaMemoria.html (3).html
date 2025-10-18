@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memória Cartesiana</title>
+    <style>
+        :root {
+            --cor-primaria: #EBA975;
+            --cor-secundaria: #EED9C4;
+            --cor-terciaria: #BE9882;
+            --cor-destaque: #FD9898;
+            --cor-fundo: #F9F3E9;
+            --cor-texto: #5C4A3C;
+            --cor-carta: #EED9C4;
+            --cor-carta-revelada: #F5E6D8;
+            --cor-carta-encontrada: #EBA975;
+            --cor-borda: #BE9882;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--cor-secundaria) 0%, var(--cor-primaria) 100%);
+            padding: 15px;
+            display: flex;
+            gap: 20px;
+            height: 100vh;
+            color: var(--cor-texto);
+            width: 100%;
+            max-width: 100%;
+        }
+        
+        .game-side {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 0;
+        }
+        
+        .info-side {
+            flex: 0 0 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-height: 100%;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 20px;
+            padding: 15px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        h1 {
+            color: var(--cor-destaque);
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 2em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: var(--cor-terciaria);
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+        
+        .board-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--cor-secundaria), var(--cor-carta));
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.1);
+            border: 3px solid var(--cor-borda);
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            flex: 1;
+        }
+        
+        .board-container::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            bottom: 20px;
+            border: 2px dashed var(--cor-borda);
+            border-radius: 10px;
+            pointer-events: none;
+            opacity: 0.4;
+        }
+        
+        .matrix-label {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--cor-carta);
+            padding: 5px 15px;
+            border-radius: 8px;
+            font-size: 0.8em;
+            font-weight: bold;
+            color: var(--cor-texto);
+            border: 1px solid var(--cor-borda);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .matrix-info {
+            margin-bottom: 15px;
+            text-align: center;
+            font-style: italic;
+            color: var(--cor-terciaria);
+            font-weight: 500;
+        }
+        
+        .col-indices {
+            display: grid;
+            gap: 8px;
+            margin: 0 auto 10px auto;
+            width: fit-content;
+        }
+        
+        .row-indices {
+            display: grid;
+            gap: 8px;
+            margin: 0 auto;
+            width: fit-content;
+        }
+        
+        .index {
+            width: 90px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1em;
+            color: var(--cor-texto);
+            background: linear-gradient(135deg, var(--cor-primaria) 0%, var(--cor-terciaria) 100%);
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card {
+            width: 90px;
+            height: 90px;
+            background: var(--cor-carta);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.5em;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.4s;
+            user-select: none;
+            color: var(--cor-texto);
+            border: 2px solid var(--cor-borda);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s;
+        }
+        
+        .card:hover::before {
+            left: 100%;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            background-color: var(--cor-destaque);
+        }
+        
+        .card.revealed {
+            background-color: var(--cor-carta-revelada);
+            color: var(--cor-texto);
+        }
+        
+        .card.matched {
+            background-color: var(--cor-carta-encontrada);
+            cursor: default;
+            transform: scale(0.95);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            animation: pulse 2s infinite;
+        }
+        
+        .controls-section {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+        }
+        
+        .controls-title {
+            font-size: 1.6em;
+            font-weight: 700;
+            margin-bottom: 18px;
+            color: var(--cor-destaque);
+            text-align: center;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        label {
+            font-weight: 600;
+            color: var(--cor-texto);
+            font-size: 0.95em;
+        }
+        
+        input {
+            padding: 12px;
+            border: 2px solid var(--cor-borda);
+            border-radius: 12px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1em;
+            transition: all 0.3s;
+            background: var(--cor-fundo);
+            color: var(--cor-texto);
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: var(--cor-destaque);
+            box-shadow: 0 0 12px rgba(253, 152, 152, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        button {
+            padding: 14px 20px;
+            background: linear-gradient(135deg, var(--cor-primaria) 0%, var(--cor-terciaria) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: all 0.3s;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.25);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        #peek {
+            background: linear-gradient(135deg, var(--cor-terciaria) 0%, var(--cor-primaria) 100%);
+        }
+        
+        #peek:disabled {
+            background: linear-gradient(135deg, #D0D0D0 0%, #A0A0A0 100%);
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        
+        #reset {
+            background: linear-gradient(135deg, var(--cor-destaque) 0%, var(--cor-terciaria) 100%);
+        }
+        
+        #message {
+            padding: 14px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 500;
+            transition: all 0.3s;
+            min-height: 20px;
+            font-size: 1em;
+            margin-top: 15px;
+        }
+        
+        .success {
+            background-color: var(--cor-carta-encontrada);
+            color: var(--cor-texto);
+            border: 2px solid var(--cor-borda);
+            animation: successPulse 0.6s ease-in-out;
+        }
+        
+        .error {
+            background-color: #FFE5E5;
+            color: #D32F2F;
+            border: 2px solid #D32F2F;
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+            border-left: 5px solid var(--cor-destaque);
+            max-height: 350px;
+            overflow-y: auto;
+        }
+        
+        .instructions h3 {
+            color: var(--cor-destaque);
+            margin-bottom: 12px;
+            font-size: 1.3em;
+            font-weight: 700;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+            color: var(--cor-texto);
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal h2 {
+            color: var(--cor-destaque);
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 2em;
+        }
+        
+        .modal-content {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+        
+        .modal-content p {
+            margin-bottom: 15px;
+        }
+        
+        .modal-content ul {
+            padding-left: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .modal-content li {
+            margin-bottom: 10px;
+        }
+        
+        .modal-button {
+            text-align: center;
+        }
+        
+        .modal-button button {
+            background: linear-gradient(135deg, var(--cor-destaque) 0%, var(--cor-primaria) 100%);
+            padding: 15px 40px;
+            font-size: 1.2em;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(0.95); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes flipIn {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(180deg); }
+        }
+        
+        @keyframes flipOut {
+            0% { transform: rotateY(180deg); }
+            100% { transform: rotateY(0deg); }
+        }
+        
+        .flip {
+            animation: flipIn 0.6s ease-in-out;
+        }
+        
+        @media (max-width: 1200px) {
+            body {
+                flex-direction: column;
+                align-items: center;
+                overflow-y: auto;
+                padding: 15px;
+            }
+            
+            .game-side {
+                flex: none;
+                width: 100%;
+                max-width: 600px;
+            }
+            
+            .info-side {
+                flex: none;
+                width: 100%;
+                max-width: 600px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            
+            .card {
+                width: 65px;
+                height: 65px;
+                font-size: 1.1em;
+            }
+            
+            .index {
+                width: 65px;
+                height: 32px;
+                font-size: 0.85em;
+            }
+            
+            .controls-section {
+                padding: 20px;
+            }
+            
+            .instructions {
+                padding: 15px;
+            }
+            
+            button {
+                padding: 12px 16px;
+                font-size: 0.95em;
+            }
+            
+            .modal {
+                padding: 20px;
+            }
+            
+            .modal h2 {
+                font-size: 1.6em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="modal-overlay" id="introModal">
+        <div class="modal">
+            <h2>🎮 Memória Cartesiana - Instruções</h2>
+            <div class="modal-content">
+                <p><strong>Bem-vindo ao jogo de memória com matrizes aleatórias!</strong></p>
+                
+                <p><strong>Como jogar:</strong></p>
+                <ul>
+                    <li>Cada jogo terá uma matriz de tamanho diferente (sempre com número par de elementos)</li>
+                    <li>Digite as coordenadas das cartas que deseja revelar</li>
+                    <li>Use a notação Aij, onde i é a linha e j é a coluna</li>
+                    <li>Exemplo: A11 (linha 1, coluna 1), A23 (linha 2, coluna 3)</li>
+                    <li><strong>Você pode visualizar todas as cartas novamente 3 vezes durante o jogo!</strong></li>
+                </ul>
+                
+                <p><strong>Dica:</strong> Preste atenção durante os primeiros segundos quando todas as cartas são reveladas!</p>
+            </div>
+            <div class="modal-button">
+                <button onclick="startGame()">Começar a Jogar!</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-side">
+        <div class="container">
+
+            <a href="menu_jogos_geometria_determinantes.html" class="back-button">⬅ Voltar ao Menu</a>
+<style>
+.back-button {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    background: linear-gradient(135deg, #FD9898, #f5576c);
+    color: white;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    z-index: 9999;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.back-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+}
+</style>
+            <h1>Memória Cartesiana</h1>
+            
+            <div class="board-container" id="boardContainer">
+                <!-- O tabuleiro será gerado dinamicamente aqui -->
+            </div>
+        </div>
+    </div>
+    
+    <div class="info-side">
+        <div class="controls-section">
+            <h2 class="controls-title">Controles do Jogo</h2>
+            
+            <div class="input-group">
+                <label for="card1">Primeira carta:</label>
+                <input type="text" id="card1" placeholder="Ex: A11" maxlength="3">
+            </div>
+            
+            <div class="input-group">
+                <label for="card2">Segunda carta:</label>
+                <input type="text" id="card2" placeholder="Ex: A23" maxlength="3">
+            </div>
+            
+            <div class="button-group">
+                <button id="peek">👁️ Ver Baralho (<span id="peekCount">3</span> restantes)</button>
+                <button id="reveal">🔍 Revelar Cartas</button>
+                <button id="reset">🔄 Reiniciar Jogo</button>
+            </div>
+            
+            <div id="message"></div>
+        </div>
+        
+        <div class="instructions">
+            <h3>📖 Como jogar:</h3>
+            <ul>
+                <li>Digite as coordenadas das duas cartas que deseja revelar (ex: A11, A23)</li>
+                <li>As coordenadas seguem a notação matricial A<sub>ij</sub>, onde i = linha e j = coluna</li>
+                <li>Use o botão "👁️ Ver Baralho" para visualizar todas as cartas por 3 segundos (limite: 3 vezes)</li>
+                <li>Quando encontrar um par correto, as cartas permanecerão visíveis</li>
+                <li>O jogo termina quando todos os pares forem encontrados</li>
+                <li>A cada novo jogo, a matriz terá um tamanho diferente!</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let cards, card1Input, card2Input, revealBtn, resetBtn, messageEl, peekBtn, peekCountEl;
+        let matchedPairs = 0;
+        let totalPairs = 8;
+        let gameStarted = false;
+        let currentRows = 4;
+        let currentCols = 4;
+        let peekCount = 3;
+        let isPeeking = false;
+        
+        const allSymbols = [
+            '√', '÷', '=', '%', '+', '-', '*', '!',
+            '∞', '∑', '∫', 'π', 'Δ', 'Ω', 'α', 'β',
+            'γ', 'θ', 'λ', 'μ', '∂', '∇', '≈', '≠',
+            '≤', '≥', '∈', '∉', '∪', '∩', '⊂', '⊃',
+            '♠', '♣', '♥', '♦', '★', '☆', '◆', '◇',
+            '○', '●', '□', '■', '△', '▲', '▽', '▼'
+        ];
+        
+        function generateRandomDimensions() {
+            const validConfigs = [
+                { rows: 2, cols: 2 },
+                { rows: 2, cols: 3 },
+                { rows: 2, cols: 4 },
+                { rows: 2, cols: 5 },
+                { rows: 3, cols: 2 },
+                { rows: 3, cols: 4 },
+                { rows: 4, cols: 2 },
+                { rows: 4, cols: 3 },
+                { rows: 4, cols: 4 },
+                { rows: 4, cols: 5 },
+                { rows: 5, cols: 2 },
+                { rows: 5, cols: 4 },
+                { rows: 5, cols: 6 },
+                { rows: 6, cols: 3 },
+                { rows: 6, cols: 5 }
+            ];
+            
+            return validConfigs[Math.floor(Math.random() * validConfigs.length)];
+        }
+        
+        function createBoard(rows, cols) {
+            const boardContainer = document.getElementById('boardContainer');
+            boardContainer.innerHTML = '';
+            
+            const matrixLabel = document.createElement('div');
+            matrixLabel.className = 'matrix-label';
+            matrixLabel.textContent = `[ MATRIZ ${rows}×${cols} ]`;
+            boardContainer.appendChild(matrixLabel);
+            
+            const matrixInfo = document.createElement('div');
+            matrixInfo.className = 'matrix-info';
+            matrixInfo.innerHTML = `Matriz ${rows}×${cols}: A<sub>ij</sub> onde i = linha, j = coluna`;
+            boardContainer.appendChild(matrixInfo);
+            
+            const colIndices = document.createElement('div');
+            colIndices.className = 'col-indices';
+            colIndices.style.gridTemplateColumns = `50px repeat(${cols}, 1fr)`;
+            
+            colIndices.appendChild(document.createElement('div'));
+            for (let j = 1; j <= cols; j++) {
+                const index = document.createElement('div');
+                index.className = 'index';
+                index.textContent = `j=${j}`;
+                colIndices.appendChild(index);
+            }
+            boardContainer.appendChild(colIndices);
+            
+            for (let i = 1; i <= rows; i++) {
+                const rowIndices = document.createElement('div');
+                rowIndices.className = 'row-indices';
+                rowIndices.style.gridTemplateColumns = `50px repeat(${cols}, 1fr)`;
+                
+                const rowIndex = document.createElement('div');
+                rowIndex.className = 'index';
+                rowIndex.textContent = `i=${i}`;
+                rowIndices.appendChild(rowIndex);
+                
+                for (let j = 1; j <= cols; j++) {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.dataset.index = `A${i}${j}`;
+                    rowIndices.appendChild(card);
+                }
+                
+                boardContainer.appendChild(rowIndices);
+            }
+        }
+        
+        function startGame() {
+            document.getElementById('introModal').style.display = 'none';
+            document.body.style.overflow = 'hidden';
+            initGame();
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            card1Input = document.getElementById('card1');
+            card2Input = document.getElementById('card2');
+            revealBtn = document.getElementById('reveal');
+            resetBtn = document.getElementById('reset');
+            peekBtn = document.getElementById('peek');
+            peekCountEl = document.getElementById('peekCount');
+            messageEl = document.getElementById('message');
+            
+            revealBtn.addEventListener('click', revealCards);
+            resetBtn.addEventListener('click', initGame);
+            peekBtn.addEventListener('click', peekAtCards);
+            
+            card1Input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    card2Input.focus();
+                }
+            });
+            
+            card2Input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    revealCards();
+                }
+            });
+            
+            document.getElementById('introModal').style.display = 'flex';
+        });
+        
+        function initGame() {
+            const dimensions = generateRandomDimensions();
+            currentRows = dimensions.rows;
+            currentCols = dimensions.cols;
+            totalPairs = (currentRows * currentCols) / 2;
+            
+            createBoard(currentRows, currentCols);
+            
+            cards = document.querySelectorAll('.card');
+            
+            cards.forEach(card => {
+                card.textContent = '';
+                card.classList.remove('revealed', 'matched', 'flip');
+                card.dataset.value = '';
+                card.dataset.pair = '';
+            });
+            
+            matchedPairs = 0;
+            peekCount = 3;
+            isPeeking = false;
+            peekCountEl.textContent = peekCount;
+            peekBtn.disabled = false;
+            
+            messageEl.textContent = 'Aguarde... Preparando o jogo';
+            messageEl.className = '';
+            card1Input.value = '';
+            card2Input.value = '';
+            gameStarted = false;
+            
+            assignMathValues();
+            
+            showAllCards();
+            setTimeout(() => {
+                hideAllCards();
+                gameStarted = true;
+                showMessage(`Jogo iniciado! Matriz ${currentRows}×${currentCols} - Encontre os ${totalPairs} pares`, 'success');
+            }, 5000);
+        }
+        
+        function assignMathValues() {
+            const numPairs = totalPairs;
+            const shuffledSymbols = [...allSymbols].sort(() => Math.random() - 0.5);
+            const selectedSymbols = shuffledSymbols.slice(0, numPairs);
+            
+            const allValues = [];
+            selectedSymbols.forEach(symbol => {
+                allValues.push({ value: symbol, pair: symbol });
+                allValues.push({ value: symbol, pair: symbol });
+            });
+            
+            shuffleArray(allValues);
+            
+            cards.forEach((card, index) => {
+                card.dataset.value = allValues[index].value;
+                card.dataset.pair = allValues[index].pair;
+            });
+        }
+        
+        function showAllCards() {
+            cards.forEach(card => {
+                card.textContent = card.dataset.value;
+                card.classList.add('revealed');
+                card.classList.add('flip');
+                
+                setTimeout(() => {
+                    card.classList.remove('flip');
+                }, 600);
+            });
+        }
+        
+        function hideAllCards() {
+            cards.forEach(card => {
+                if (!card.classList.contains('matched')) {
+                    card.textContent = '';
+                    card.classList.remove('revealed');
+                    card.classList.add('flip');
+                    
+                    setTimeout(() => {
+                        card.classList.remove('flip');
+                    }, 600);
+                }
+            });
+        }
+        
+        function revealCards() {
+            if (!gameStarted) {
+                showMessage('Aguarde o jogo começar!', 'error');
+                return;
+            }
+            
+            if (isPeeking) {
+                showMessage('Aguarde terminar de visualizar o baralho!', 'error');
+                return;
+            }
+            
+            const card1Id = card1Input.value.toUpperCase();
+            const card2Id = card2Input.value.toUpperCase();
+            
+            if (!isValidCardId(card1Id) || !isValidCardId(card2Id)) {
+                showMessage('Coordenadas inválidas! Use o formato correto (ex: A11)', 'error');
+                return;
+            }
+            
+            if (card1Id === card2Id) {
+                showMessage('Selecione duas cartas diferentes!', 'error');
+                return;
+            }
+            
+            const card1 = findCardById(card1Id);
+            const card2 = findCardById(card2Id);
+            
+            if (!card1 || !card2) {
+                showMessage('Coordenadas não encontradas!', 'error');
+                return;
+            }
+            
+            if (card1.classList.contains('matched') || card2.classList.contains('matched')) {
+                showMessage('Uma ou ambas as cartas já foram encontradas!', 'error');
+                return;
+            }
+            
+            if (card1.classList.contains('revealed') || card2.classList.contains('revealed')) {
+                showMessage('Uma ou ambas as cartas já estão reveladas!', 'error');
+                return;
+            }
+            
+            card1.textContent = card1.dataset.value;
+            card1.classList.add('revealed');
+            card1.classList.add('flip');
+            
+            card2.textContent = card2.dataset.value;
+            card2.classList.add('revealed');
+            card2.classList.add('flip');
+            
+            setTimeout(() => {
+                card1.classList.remove('flip');
+                card2.classList.remove('flip');
+            }, 600);
+            
+            setTimeout(() => {
+                if (card1.dataset.pair === card2.dataset.value) {
+                    card1.classList.remove('revealed');
+                    card1.classList.add('matched');
+                    card2.classList.remove('revealed');
+                    card2.classList.add('matched');
+                    
+                    matchedPairs++;
+                    showMessage(`🎉 Par encontrado! ${card1.dataset.value} ↔ ${card2.dataset.value}`, 'success');
+                    
+                    if (matchedPairs === totalPairs) {
+                        showMessage(`🏆 Parabéns! Todos os pares encontrados! 🎉`, 'success');
+                    }
+                } else {
+                    setTimeout(() => {
+                        card1.textContent = '';
+                        card1.classList.remove('revealed');
+                        card1.classList.add('flip');
+                        
+                        card2.textContent = '';
+                        card2.classList.remove('revealed');
+                        card2.classList.add('flip');
+                        
+                        setTimeout(() => {
+                            card1.classList.remove('flip');
+                            card2.classList.remove('flip');
+                        }, 600);
+                    }, 1000);
+                    
+                    showMessage(`❌ Não forma um par: ${card1.dataset.value} ≠ ${card2.dataset.value}`, 'error');
+                }
+                
+                card1Input.value = '';
+                card2Input.value = '';
+                card1Input.focus();
+            }, 1600);
+        }
+        
+        function peekAtCards() {
+            if (!gameStarted) {
+                showMessage('Aguarde o jogo começar!', 'error');
+                return;
+            }
+            
+            if (peekCount <= 0) {
+                showMessage('Você já usou todas as visualizações!', 'error');
+                return;
+            }
+            
+            if (isPeeking) {
+                showMessage('Já está visualizando o baralho!', 'error');
+                return;
+            }
+            
+            isPeeking = true;
+            peekCount--;
+            peekCountEl.textContent = peekCount;
+            
+            if (peekCount === 0) {
+                peekBtn.disabled = true;
+            }
+            
+            showMessage(`Visualizando baralho... (${peekCount} visualizações restantes)`, 'success');
+            
+            cards.forEach(card => {
+                if (!card.classList.contains('matched')) {
+                    card.textContent = card.dataset.value;
+                    card.classList.add('revealed');
+                    card.classList.add('flip');
+                }
+            });
+            
+            setTimeout(() => {
+                cards.forEach(card => {
+                    card.classList.remove('flip');
+                });
+            }, 600);
+            
+            setTimeout(() => {
+                cards.forEach(card => {
+                    if (!card.classList.contains('matched')) {
+                        card.textContent = '';
+                        card.classList.remove('revealed');
+                        card.classList.add('flip');
+                    }
+                });
+                
+                setTimeout(() => {
+                    cards.forEach(card => {
+                        card.classList.remove('flip');
+                    });
+                    isPeeking = false;
+                    showMessage('Continue jogando!', 'success');
+                }, 600);
+            }, 3000);
+        }
+        
+        function findCardById(id) {
+            return Array.from(cards).find(card => card.dataset.index === id);
+        }
+        
+        function isValidCardId(id) {
+            const match = id.match(/^A(\d+)(\d+)$/);
+            if (!match) return false;
+            
+            const row = parseInt(match[1]);
+            const col = parseInt(match[2]);
+            
+            return row >= 1 && row <= currentRows && col >= 1 && col <= currentCols;
+        }
+        
+        function showMessage(message, type) {
+            messageEl.textContent = message;
+            messageEl.className = type;
+        }
+        
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+    </script>
+</body>
+</html>

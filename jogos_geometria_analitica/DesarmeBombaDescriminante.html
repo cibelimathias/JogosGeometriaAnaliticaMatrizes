@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💣 Desarme a Bomba com Determinantes</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-red: #dc2626;
+            --dark-red: #991b1b;
+            --light-red: #fecaca;
+            --warning-orange: #ea580c;
+            --success-green: #16a34a;
+            --dark-green: #15803d;
+            --background-dark: #0f0f0f;
+            --background-secondary: #1a1a1a;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --border-color: #374151;
+            --glow-primary: rgba(220, 38, 38, 0.5);
+            --glow-success: rgba(22, 163, 74, 0.5);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, var(--background-dark) 0%, #1e1e1e 50%, var(--background-dark) 100%);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(220, 38, 38, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(220, 38, 38, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(220, 38, 38, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* MODAL MELHORADO */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 15, 15, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal {
+            background: linear-gradient(145deg, var(--background-secondary), var(--background-dark));
+            border: 2px solid var(--primary-red);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 650px;
+            max-height: 90vh;
+            text-align: center;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(220, 38, 38, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary-red), transparent);
+            animation: scanLine 2s linear infinite;
+        }
+
+        @keyframes scanLine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .modal h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--text-primary);
+            text-shadow: 
+                0 0 20px var(--glow-primary),
+                0 2px 4px rgba(0, 0, 0, 0.5);
+            margin-bottom: 25px;
+            letter-spacing: 2px;
+        }
+
+        .modal h2 {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary-red);
+            margin: 25px 0 15px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+        }
+
+        .modal h2::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary-red), transparent);
+        }
+
+        .instructions {
+            text-align: left;
+            margin-bottom: 25px;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+            position: relative;
+        }
+
+        .instructions li::marker {
+            color: var(--primary-red);
+        }
+
+        .difficulty-options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .difficulty-option {
+            padding: 20px;
+            background: linear-gradient(145deg, rgba(26, 26, 26, 0.8), rgba(15, 15, 15, 0.9));
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .difficulty-option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(220, 38, 38, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .difficulty-option:hover::before {
+            left: 100%;
+        }
+
+        .difficulty-option:hover {
+            border-color: var(--primary-red);
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 
+                0 15px 30px rgba(220, 38, 38, 0.2),
+                0 0 0 1px rgba(220, 38, 38, 0.3);
+        }
+
+        .difficulty-option.selected {
+            border-color: var(--primary-red);
+            background: linear-gradient(145deg, rgba(220, 38, 38, 0.1), rgba(153, 27, 27, 0.05));
+            box-shadow: 
+                0 10px 25px rgba(220, 38, 38, 0.3),
+                inset 0 1px 0 rgba(220, 38, 38, 0.2);
+        }
+
+        .difficulty-header {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-primary);
+        }
+
+        .difficulty-details {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .start-button {
+            padding: 18px 40px;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(145deg, var(--primary-red), var(--dark-red));
+            border: none;
+            border-radius: 50px;
+            color: var(--text-primary);
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 10px 25px rgba(220, 38, 38, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .start-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.5s ease;
+        }
+
+        .start-button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .start-button:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 
+                0 15px 35px rgba(220, 38, 38, 0.6),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        /* HEADER MELHORADO */
+        
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary-red), transparent);
+        }
+
+        .timer-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        .timer {
+            font-family: 'Orbitron', monospace;
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-shadow: 
+                0 0 30px var(--glow-primary),
+                0 4px 8px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+            letter-spacing: 3px;
+        }
+
+        .timer.warning {
+            color: var(--warning-orange);
+            text-shadow: 
+                0 0 40px rgba(234, 88, 12, 0.8),
+                0 4px 8px rgba(0, 0, 0, 0.5);
+            animation: warningPulse 1s infinite;
+        }
+
+        @keyframes warningPulse {
+            0%, 100% { 
+                opacity: 1; 
+                transform: scale(1); 
+            }
+            50% { 
+                opacity: 0.8; 
+                transform: scale(1.05); 
+            }
+        }
+
+        .timer-label {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+
+        /* GAME CONTAINER MELHORADO */
+        .game-container {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 2vw;
+        height: 100%;
+        padding: 2vh 2vw;
+        overflow: hidden;
+    }
+
+        /* LADO ESQUERDO - BOMBA */
+        .left-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .game-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            font-weight: 600;
+            text-shadow: 
+                0 0 20px var(--glow-primary),
+                0 2px 4px rgba(0, 0, 0, 0.5);
+            color: var(--text-primary);
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .bomb-container {
+            position: relative;
+            padding: 30px;
+        }
+
+        .bomb {
+            width: 250px;
+            height: 250px;
+            background: 
+                radial-gradient(circle at 30% 30%, #444, #111),
+                linear-gradient(45deg, #333, #000);
+            border-radius: 50%;
+            border: 6px solid #555;
+            position: relative;
+            box-shadow: 
+                0 0 40px rgba(0, 0, 0, 0.8),
+                inset 0 0 30px rgba(255, 255, 255, 0.1),
+                0 20px 40px rgba(0, 0, 0, 0.3);
+            transition: all 0.5s ease;
+            animation: bombIdle 3s ease-in-out infinite;
+        }
+
+        @keyframes bombIdle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .bomb::before {
+            content: '';
+            position: absolute;
+            top: 15%;
+            left: 15%;
+            width: 70%;
+            height: 70%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.1), transparent);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .bomb.exploded {
+            animation: explosionSequence 1.5s ease-out;
+            background: 
+                radial-gradient(circle, var(--primary-red), var(--dark-red)),
+                radial-gradient(circle at 30% 30%, #ff6b6b, var(--primary-red));
+            box-shadow: 
+                0 0 100px var(--primary-red),
+                0 0 200px rgba(220, 38, 38, 0.6),
+                0 0 300px rgba(220, 38, 38, 0.3);
+        }
+
+        @keyframes explosionSequence {
+            0% { 
+                transform: scale(1) rotate(0deg);
+                filter: brightness(1);
+            }
+            25% { 
+                transform: scale(1.3) rotate(5deg);
+                filter: brightness(3) saturate(2);
+            }
+            50% { 
+                transform: scale(0.9) rotate(-3deg);
+                filter: brightness(0.7);
+            }
+            75% { 
+                transform: scale(1.2) rotate(2deg);
+                filter: brightness(2.5);
+            }
+            100% { 
+                transform: scale(1.1) rotate(0deg);
+                filter: brightness(2);
+            }
+        }
+
+        .bomb.defused {
+            background: 
+                radial-gradient(circle at 30% 30%, #166534, #14532d),
+                linear-gradient(45deg, #15803d, #16a34a);
+            box-shadow: 
+                0 0 50px var(--success-green),
+                inset 0 0 30px rgba(255, 255, 255, 0.1);
+            border-color: var(--success-green);
+        }
+
+        .wire {
+            position: absolute;
+            width: 6px;
+            height: 80px;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            transform-origin: top;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .wire:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 20px currentColor;
+            filter: brightness(1.3);
+        }
+
+        .wire.red {
+            background: linear-gradient(180deg, var(--primary-red), var(--dark-red));
+            top: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 15px var(--glow-primary);
+        }
+
+        .wire.blue {
+            background: linear-gradient(180deg, #3b82f6, #1e40af);
+            top: -70px;
+            left: 30px;
+            transform: rotate(-30deg);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+
+        .wire.green {
+            background: linear-gradient(180deg, var(--success-green), var(--dark-green));
+            top: -70px;
+            right: 30px;
+            transform: rotate(30deg);
+            box-shadow: 0 0 15px var(--glow-success);
+        }
+
+        .wire.cut {
+            background: var(--border-color) !important;
+            opacity: 0.3;
+            box-shadow: none !important;
+            transform: scale(0.8) !important;
+        }
+
+        .game-instructions {
+            text-align: center;
+            font-size: 1.1rem;
+            max-width: 350px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .current-difficulty {
+            background: linear-gradient(145deg, rgba(26, 26, 26, 0.8), rgba(15, 15, 15, 0.9));
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid var(--primary-red);
+            font-size: 0.95rem;
+            margin-top: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        /* LADO DIREITO - MATRIZ MELHORADA */
+        .right-section {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(145deg, rgba(26, 26, 26, 0.8), rgba(15, 15, 15, 0.9));
+            border-radius: 25px;
+            border: 2px solid var(--primary-red);
+            padding: 20px;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .right-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary-red), transparent);
+        }
+
+        .matrix-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.8rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+            text-shadow: 0 0 15px var(--glow-primary);
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .matrix {
+            display: inline-block;
+            margin: 25px 0;
+            font-size: 1.4rem;
+            background: linear-gradient(145deg, rgba(15, 15, 15, 0.8), rgba(26, 26, 26, 0.6));
+            padding: 10px;
+            border-radius: 20px;
+            border: 2px solid rgba(220, 38, 38, 0.3);
+            box-shadow: 
+                inset 0 4px 15px rgba(0, 0, 0, 0.3),
+                0 8px 25px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .matrix::before,
+        .matrix::after {
+            content: '';
+            position: absolute;
+            top: 0px;
+            bottom: 0px;
+            width: 3px;
+            background: var(--primary-red);
+            border-radius: 2px;
+        }
+
+        .matrix::before {
+            left: 10px;
+        }
+
+        .matrix::after {
+            right: 10px;
+        }
+
+        .matrix-row {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 15px 0;
+        }
+
+        .matrix-cell {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(145deg, rgba(26, 26, 26, 0.9), rgba(15, 15, 15, 0.7));
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 1.3rem;
+            transition: all 0.3s ease;
+            box-shadow: 
+                inset 0 2px 8px rgba(0, 0, 0, 0.3),
+                0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .matrix-cell:hover {
+            border-color: var(--primary-red);
+            transform: scale(1.05);
+            box-shadow: 
+                inset 0 2px 8px rgba(0, 0, 0, 0.3),
+                0 8px 25px rgba(220, 38, 38, 0.2);
+        }
+
+        .input-section {
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .input-section label {
+            display: block;
+            margin-bottom: 10px;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .determinant-input {
+            width: 180px;
+            padding: 15px;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(145deg, rgba(15, 15, 15, 0.9), rgba(26, 26, 26, 0.7));
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            color: var(--text-primary);
+            text-align: center;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 
+                inset 0 4px 15px rgba(0, 0, 0, 0.3),
+                0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .determinant-input:focus {
+            outline: none;
+            border-color: var(--primary-red);
+            box-shadow: 
+                0 0 25px var(--glow-primary),
+                inset 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .cut-button {
+            padding: 18px 40px;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(145deg, var(--primary-red), var(--dark-red));
+            border: none;
+            border-radius: 50px;
+            color: var(--text-primary);
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 10px 25px rgba(220, 38, 38, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cut-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.5s ease;
+        }
+
+        .cut-button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .cut-button:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 
+                0 15px 35px rgba(220, 38, 38, 0.6),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .cut-button:disabled {
+            background: var(--border-color);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* EXPLOSION EFFECTS MELHORADOS */
+        .explosion-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(220, 38, 38, 0.9), rgba(153, 27, 27, 0.7), transparent);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .explosion-overlay.active {
+            animation: explosionOverlay 1.5s ease-out;
+        }
+
+        @keyframes explosionOverlay {
+            0% { opacity: 0; }
+            10% { opacity: 1; }
+            30% { opacity: 0.8; }
+            50% { opacity: 1; }
+            70% { opacity: 0.6; }
+            100% { opacity: 0; }
+        }
+
+        body.explosion {
+            animation: screenShake 1.5s ease-out;
+        }
+
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            10% { transform: translate(-5px, -3px) rotate(-1deg); }
+            20% { transform: translate(5px, 3px) rotate(1deg); }
+            30% { transform: translate(-3px, 5px) rotate(-0.5deg); }
+            40% { transform: translate(3px, -5px) rotate(0.5deg); }
+            50% { transform: translate(-5px, 3px) rotate(-1deg); }
+            60% { transform: translate(5px, -3px) rotate(1deg); }
+            70% { transform: translate(-3px, -5px) rotate(-0.5deg); }
+            80% { transform: translate(3px, 5px) rotate(0.5deg); }
+            90% { transform: translate(-1px, -1px) rotate(-0.1deg); }
+        }
+
+        /* FOOTER MELHORADO */
+        
+
+        .message {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+        }
+
+        .message.success {
+            color: var(--success-green);
+            text-shadow: 0 0 15px var(--glow-success);
+            animation: successGlow 1s ease-out;
+        }
+
+        .message.error {
+            color: var(--primary-red);
+            text-shadow: 0 0 15px var(--glow-primary);
+            animation: errorPulse 0.6s ease-out;
+        }
+
+        @keyframes successGlow {
+            0% { transform: scale(0.9); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes errorPulse {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.05); }
+            50% { transform: scale(0.95); }
+            75% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .action-button {
+            padding: 12px 24px;
+            font-family: 'Orbitron', monospace;
+            font-size: 1rem;
+            font-weight: 600;
+            background: linear-gradient(145deg, rgba(26, 26, 26, 0.9), rgba(15, 15, 15, 0.7));
+            border: 2px solid var(--border-color);
+            border-radius: 25px;
+            color: var(--text-primary);
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(220, 38, 38, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .action-button:hover::before {
+            left: 100%;
+        }
+
+        .action-button:hover {
+            border-color: var(--primary-red);
+            transform: translateY(-2px);
+            box-shadow: 
+                0 10px 25px rgba(220, 38, 38, 0.3),
+                0 0 0 1px rgba(220, 38, 38, 0.2);
+        }
+
+        /* RESPONSIVE MELHORADO */
+        @media (max-width: 1024px) {
+            .game-container {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 2vw;
+        height: 100%;
+        padding: 2vh 2vw;
+        overflow: hidden;
+    }
+            
+            .timer {
+                font-size: 3rem;
+            }
+
+            .bomb {
+                width: 200px;
+                height: 200px;
+            }
+
+            .matrix-cell {
+                width: 45px;
+                height: 45px;
+                font-size: 1rem;
+            }
+
+            .right-section {
+                min-height: 400px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            
+            
+            .timer {
+                font-size: 2.5rem;
+            }
+
+            .bomb {
+                width: 180px;
+                height: 180px;
+            }
+
+            .matrix-cell {
+                width: 40px;
+                height: 40px;
+                font-size: 0.95rem;
+            }
+
+            .modal {
+                padding: 20px;
+                max-width: 90%;
+            }
+
+            .modal h1 {
+                font-size: 1.7rem;
+            }
+
+            .difficulty-options {
+                gap: 6px;
+            }
+
+            .difficulty-option {
+                padding: 10px;
+            }
+
+            .difficulty-header {
+                font-size: 0.9rem;
+            }
+
+            .difficulty-details {
+                font-size: 0.75rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .right-section {
+                min-height: 350px;
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .game-container {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 2vw;
+        height: 100%;
+        padding: 2vh 2vw;
+        overflow: hidden;
+    }
+            
+            .timer {
+                font-size: 2rem;
+                letter-spacing: 1px;
+            }
+
+            .bomb {
+                width: 150px;
+                height: 150px;
+            }
+
+            .matrix-cell {
+                width: 40px;
+                height: 40px;
+                font-size: 0.9rem;
+                gap: 15px;
+            }
+
+            .matrix-row {
+                gap: 15px;
+            }
+
+            .determinant-input {
+                width: 150px;
+                font-size: 1.4rem;
+            }
+
+            .wire {
+                width: 4px;
+                height: 60px;
+            }
+        }
+
+        /* PARTÍCULAS DE SUCESSO */
+        @keyframes successParticles {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(0);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(-20px) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-40px) scale(0);
+            }
+        }
+
+        .success-particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: var(--success-green);
+            border-radius: 50%;
+            animation: successParticles 2s ease-out infinite;
+            pointer-events: none;
+        }
+
+        /* GLOW EFFECTS */
+        .glow-effect {
+            animation: glowPulse 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glowPulse {
+            from {
+                box-shadow: 0 0 20px var(--glow-primary);
+            }
+            to {
+                box-shadow: 0 0 40px var(--glow-primary), 0 0 60px var(--glow-primary);
+            }
+        }
+    
+        /* ===== Ajustes finais para layout da matriz ===== */
+        .modal-overlay {
+            overflow-x: hidden !important;
+            overflow-y: auto !important; /* mantém scroll vertical apenas no modal */
+        }
+        .modal {
+            overflow-x: hidden !important;
+        }
+
+        .right-section {
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: flex-start !important;
+            align-items: center !important;
+            background: linear-gradient(145deg, rgba(26, 26, 26, 0.85), rgba(15, 15, 15, 0.95)) !important;
+            border-radius: 20px !important;
+            border: 2px solid var(--primary-red) !important;
+            padding: 25px !important;
+            gap: 20px !important;
+            min-height: 100% !important;
+        }
+
+        .matrix-title {
+            font-size: 1.4rem !important;
+            margin-bottom: 10px !important;
+            text-align: center !important;
+            text-transform: uppercase !important;
+            color: var(--text-primary) !important;
+            text-shadow: 0 0 12px var(--glow-primary) !important;
+        }
+
+        .matrix {
+            display: inline-block !important;
+            padding: 20px !important;
+            border-radius: 12px !important;
+            border: 2px solid rgba(220, 38, 38, 0.4) !important;
+            background: linear-gradient(145deg, rgba(15, 15, 15, 0.9), rgba(26, 26, 26, 0.7)) !important;
+        }
+
+        .matrix-row {
+            display: flex !important;
+            justify-content: center !important;
+            gap: 12px !important;
+            margin: 8px 0 !important;
+        }
+
+        .matrix-cell {
+            width: 55px !important;
+            height: 55px !important;
+            font-size: 1.1rem !important;
+            display: flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+            font-family: 'Orbitron', monospace !important;
+            font-weight: bold !important;
+            border-radius: 10px !important;
+            background: linear-gradient(145deg, rgba(26, 26, 26, 0.95), rgba(15, 15, 15, 0.85)) !important;
+            border: 2px solid var(--border-color) !important;
+            box-shadow: inset 0 3px 8px rgba(0,0,0,0.4) !important;
+        }
+
+        .input-section {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            gap: 12px !important;
+            margin-top: 15px !important;
+        }
+
+        .determinant-input {
+            width: 160px !important;
+            padding: 12px !important;
+            font-size: 1.2rem !important;
+            font-weight: bold !important;
+            text-align: center !important;
+            border-radius: 12px !important;
+            border: 2px solid var(--border-color) !important;
+            background: rgba(15, 15, 15, 0.9) !important;
+            color: var(--text-primary) !important;
+            transition: all 0.3s ease !important;
+        }
+        .determinant-input:focus {
+            border-color: var(--primary-red) !important;
+            box-shadow: 0 0 20px var(--glow-primary) !important;
+        }
+
+        .cut-button {
+            padding: 14px 28px !important;
+            font-size: 1.1rem !important;
+            border-radius: 30px !important;
+            font-weight: bold !important;
+            background: linear-gradient(145deg, var(--primary-red), var(--dark-red)) !important;
+            color: var(--text-primary) !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+        }
+        .cut-button:hover {
+            transform: scale(1.05) !important;
+            box-shadow: 0 0 25px var(--glow-primary) !important;
+        }
+
+    
+.bomb-timer {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Orbitron', monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-shadow: 0 0 12px var(--glow-primary), 0 0 6px rgba(0,0,0,0.6);
+    pointer-events: none;
+}
+.bomb-timer.warning {
+    color: var(--warning-orange);
+    text-shadow: 0 0 20px rgba(234, 88, 12, 0.9);
+    animation: warningPulse 1s infinite;
+}
+
+
+.bomb-timer.urgent {
+    color: #ff3b3b;
+    text-shadow: 0 0 15px #ff3b3b, 0 0 30px rgba(255,0,0,0.8);
+    animation: urgentPulse 1s infinite;
+}
+
+@keyframes urgentPulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.3); }
+}
+
+
+.game-left {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.game-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
+@media (max-width: 768px) {
+    .game-container {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto;
+    }
+    .game-right {
+        margin-top: 2vh;
+    }
+}
+
+</style>
+</head>
+<body>
+
+<a href="menu_jogos_geometria_determinantes.html" class="back-button">⬅ Voltar ao Menu</a>
+<style>
+.back-button {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    background: linear-gradient(135deg, #000000, #f5576c);
+    color: white;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    z-index: 9999;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.back-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+}
+</style>
+
+    <!-- Modal de Seleção Melhorado -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h1>💣 DESARME A BOMBA</h1>
+            
+            <h2>📋 Como Jogar</h2>
+            <div class="instructions">
+                <ul>
+                    <li><strong>Calcule</strong> o determinante da matriz apresentada com precisão</li>
+                    <li><strong>Digite</strong> o resultado correto no campo de entrada</li>
+                    <li><strong>Clique</strong> em "CORTAR FIO" para desarmar a bomba</li>
+                    <li><strong>Atenção!</strong> Um erro fará a bomba explodir! 💥</li>
+                    <li><strong>Rapidez</strong> é essencial - o tempo está correndo! ⏰</li>
+                </ul>
+            </div>
+
+            <h2>⚙️ Escolha a Dificuldade</h2>
+            <div class="difficulty-options">
+                <div class="difficulty-option" data-level="easy">
+                    <div class="difficulty-header">
+                        🟢 <strong>FÁCIL</strong>
+                    </div>
+                    <div class="difficulty-details">
+                        Matriz 2×2 • Números positivos (1-9) • 3 minutos para desarmar
+                    </div>
+                </div>
+
+                <div class="difficulty-option" data-level="medium">
+                    <div class="difficulty-header">
+                        🟡 <strong>MÉDIO</strong>
+                    </div>
+                    <div class="difficulty-details">
+                        Matriz 3×3 • Números positivos (1-9) • 3 minutos para desarmar
+                    </div>
+                </div>
+
+                <div class="difficulty-option selected" data-level="hard">
+                    <div class="difficulty-header">
+                        🔴 <strong>DIFÍCIL</strong>
+                    </div>
+                    <div class="difficulty-details">
+                        Matriz 3×3 • Números positivos e negativos (-9 a 9) • 3 minutos para desarmar
+                    </div>
+                </div>
+            </div>
+
+            <button class="start-button" id="startButton">
+                <span>🚀 INICIAR MISSÃO</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Overlay de Explosão -->
+    <div class="explosion-overlay" id="explosionOverlay"></div>
+
+    <!-- Header com Timer Melhorado -->
+    
+            <div class="timer-label"></div>
+        </div>
+    </div>
+
+    <!-- Container Principal -->
+    <div class="game-container">
+        <!-- Lado Esquerdo - Bomba e Instruções -->
+        <div class="left-section">
+            <br>
+            
+            <div class="bomb-container">
+                <div class="bomb glow-effect" id="bomb">
+        <div class="bomb-timer" id="timer">3:00</div>
+                    <div class="wire red" id="redWire"></div>
+                    <div class="wire blue" id="blueWire"></div>
+                    <div class="wire green" id="greenWire"></div>
+                </div>
+            </div>
+
+            <div class="game-instructions">
+                <div><strong>MISSÃO CRÍTICA:</strong> Calcule o determinante da matriz com precisão máxima e corte o fio para neutralizar a ameaça!</div>
+                <div class="current-difficulty" id="currentDifficulty">
+                    <!-- Informações da dificuldade atual -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Lado Direito - Matriz Melhorada -->
+        <div class="right-section"><div class="game-title">💣 OPERAÇÃO DESARME</div>
+            <div class="matrix-title" id="matrixTitle">🔢 CALCULE O DETERMINANTE</div>
+            
+            <div class="matrix" id="matrixDisplay">
+                <!-- Matriz será gerada aqui -->
+            </div>
+            
+            <div class="input-section">
+                <label for="determinantInput">⚡ RESULTADO DO DETERMINANTE:</label>
+                <input type="number" id="determinantInput" class="determinant-input" placeholder="?">
+                <br>
+                <button class="cut-button" id="cutButton">
+                    <span>🔪 CORTAR FIO</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Melhorado -->
+    
+        <div class="action-buttons" id="actionButtons" style="display: none;">
+            <button class="action-button" id="newGameButton">
+                <span>🔄 NOVA MISSÃO</span>
+            </button>
+            <button class="action-button" id="changeDifficultyButton">
+                <span>⚙️ CONFIGURAÇÕES</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let matrix = [];
+        let correctDeterminant = 0;
+        let timeLeft = 180;
+        let gameTimer;
+        let gameActive = false;
+        let currentDifficulty = 'hard';
+
+        // Elementos do DOM
+        const modalOverlayEl = document.getElementById('modalOverlay');
+        const timerEl = document.getElementById('timer');
+        const bombEl = document.getElementById('bomb');
+        const matrixEl = document.getElementById('matrixDisplay');
+        const matrixTitleEl = document.getElementById('matrixTitle');
+        const inputEl = document.getElementById('determinantInput');
+        const cutButtonEl = document.getElementById('cutButton');
+        const messageEl = document.getElementById('message');
+        const actionButtonsEl = document.getElementById('actionButtons');
+        const newGameButtonEl = document.getElementById('newGameButton');
+        const changeDifficultyButtonEl = document.getElementById('changeDifficultyButton');
+        const explosionOverlayEl = document.getElementById('explosionOverlay');
+        const currentDifficultyEl = document.getElementById('currentDifficulty');
+        const startButtonEl = document.getElementById('startButton');
+        const redWireEl = document.getElementById('redWire');
+        const blueWireEl = document.getElementById('blueWire');
+        const greenWireEl = document.getElementById('greenWire');
+
+        // Configurações de dificuldade melhoradas
+        const difficulties = {
+            easy: {
+                size: 2,
+                title: '🔢 MATRIZ 2×2',
+                range: { min: 1, max: 9 },
+                time: 180,
+                name: '🟢 FÁCIL',
+                description: 'Matriz 2×2 com números positivos (1-9) • 3 minutos para desarmar',
+                color: '#16a34a'
+            },
+            medium: {
+                size: 3,
+                title: '🔢 MATRIZ 3×3',
+                range: { min: 1, max: 9 },
+                time: 180,
+                name: '🟡 MÉDIO',
+                description: 'Matriz 3×3 com números positivos (1-9) • 3 minutos para desarmar',
+                color: '#eab308'
+            },
+            hard: {
+                size: 3,
+                title: '🔢 MATRIZ 3×3',
+                range: { min: -9, max: 9 },
+                time: 180,
+                name: '🔴 DIFÍCIL',
+                description: 'Matriz 3×3 com números positivos e negativos (-9 a 9) • 3 minutos para desarmar',
+                color: '#dc2626'
+            }
+        };
+
+        // Modal - Seleção de dificuldade melhorada
+        document.querySelectorAll('.difficulty-option').forEach(option => {
+            option.addEventListener('click', () => {
+                document.querySelectorAll('.difficulty-option').forEach(o => o.classList.remove('selected'));
+                option.classList.add('selected');
+                currentDifficulty = option.dataset.level;
+                
+                // Adicionar efeito sonoro simulado
+                option.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    option.style.transform = '';
+                }, 150);
+            });
+        });
+
+        startButtonEl.addEventListener('click', () => {
+            modalOverlayEl.style.display = 'none';
+            startNewGame();
+        });
+
+        newGameButtonEl.addEventListener('click', () => {
+            startNewGame();
+        });
+
+        changeDifficultyButtonEl.addEventListener('click', () => {
+            modalOverlayEl.style.display = 'flex';
+            actionButtonsEl.style.display = 'none';
+            resetGameState();
+        });
+
+        // Funções do jogo melhoradas
+        function startNewGame() {
+            const config = difficulties[currentDifficulty];
+            timeLeft = config.time;
+            gameActive = true;
+            
+            generateMatrix();
+            displayMatrix();
+            correctDeterminant = calculateDeterminant();
+            
+            resetGameState();
+            startTimer();
+            
+            // Mensagem de início melhorada
+            showMessage('🎯 Missão iniciada • Calcule o determinante e desarme a bomba!', 'info');
+        }
+
+        function resetGameState() {
+            // Resetar estado visual
+            bombEl.classList.remove('exploded', 'defused');
+            bombEl.classList.add('glow-effect');
+            redWireEl.classList.remove('cut');
+            blueWireEl.classList.remove('cut');
+            greenWireEl.classList.remove('cut');
+            
+            // Resetar controles
+            inputEl.value = '';
+            inputEl.disabled = false;
+            cutButtonEl.disabled = false;
+            actionButtonsEl.style.display = 'none';
+            
+            // Resetar timer
+            timerEl.classList.remove('warning');
+            clearInterval(gameTimer);
+        }
+
+        function generateMatrix() {
+            const config = difficulties[currentDifficulty];
+            matrix = [];
+            
+            for (let i = 0; i < config.size; i++) {
+                matrix[i] = [];
+                for (let j = 0; j < config.size; j++) {
+                    let value;
+                    do {
+                        const range = config.range.max - config.range.min + 1;
+                        value = Math.floor(Math.random() * range) + config.range.min;
+                    } while (value === 0); // Evitar zeros para melhor jogabilidade
+                    
+                    matrix[i][j] = value;
+                }
+            }
+        }
+
+        function calculateDeterminant() {
+            if (currentDifficulty === 'easy') {
+                return (matrix[0][0] * matrix[1][1]) - (matrix[0][1] * matrix[1][0]);
+            } else {
+                // Método de expansão por cofatores para 3x3
+                const a = matrix[0][0], b = matrix[0][1], c = matrix[0][2];
+                const d = matrix[1][0], e = matrix[1][1], f = matrix[1][2];
+                const g = matrix[2][0], h = matrix[2][1], i = matrix[2][2];
+
+                return (a * e * i) + (b * f * g) + (c * d * h) - 
+                       (c * e * g) - (a * f * h) - (b * d * i);
+            }
+        }
+
+        function displayMatrix() {
+            const config = difficulties[currentDifficulty];
+            let html = '';
+            
+            for (let i = 0; i < config.size; i++) {
+                html += '<div class="matrix-row">';
+                for (let j = 0; j < config.size; j++) {
+                    const value = matrix[i][j];
+                    const displayValue = value >= 0 ? `+${value}` : value.toString();
+                    html += `<div class="matrix-cell" style="animation-delay: ${(i * config.size + j) * 0.1}s">${displayValue}</div>`;
+                }
+                html += '</div>';
+            }
+            
+            matrixEl.innerHTML = html;
+            matrixTitleEl.textContent = config.title;
+            
+            // Atualizar informações da dificuldade com estilo
+            currentDifficultyEl.innerHTML = `
+                <div style="color: ${config.color}; font-weight: bold; margin-bottom: 8px;">
+                    ${config.name}
+                </div>
+                <div style="font-size: 0.9rem; line-height: 1.4;">
+                    ${config.description}
+                </div>
+            `;
+
+            // Animação de entrada das células
+            const cells = document.querySelectorAll('.matrix-cell');
+            cells.forEach((cell, index) => {
+                cell.style.opacity = '0';
+                cell.style.transform = 'scale(0.5) rotateY(90deg)';
+                setTimeout(() => {
+                    cell.style.transition = 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
+                    cell.style.opacity = '1';
+                    cell.style.transform = 'scale(1) rotateY(0deg)';
+                }, index * 100);
+            });
+        }
+
+        function triggerExplosion() {
+            document.body.classList.add('explosion');
+            explosionOverlayEl.classList.add('active');
+            bombEl.classList.remove('glow-effect');
+            bombEl.classList.add('exploded');
+            
+            // Criar partículas de explosão
+            createExplosionParticles();
+            
+            setTimeout(() => {
+                document.body.classList.remove('explosion');
+                explosionOverlayEl.classList.remove('active');
+            }, 1500);
+        }
+
+        function createExplosionParticles() {
+            const bombRect = bombEl.getBoundingClientRect();
+            const centerX = bombRect.left + bombRect.width / 2;
+            const centerY = bombRect.top + bombRect.height / 2;
+
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.style.position = 'fixed';
+                particle.style.width = '4px';
+                particle.style.height = '4px';
+                particle.style.background = '#dc2626';
+                particle.style.borderRadius = '50%';
+                particle.style.left = centerX + 'px';
+                particle.style.top = centerY + 'px';
+                particle.style.pointerEvents = 'none';
+                particle.style.zIndex = '1001';
+                
+                document.body.appendChild(particle);
+                
+                const angle = (Math.PI * 2 * i) / 20;
+                const velocity = 100 + Math.random() * 100;
+                const x = Math.cos(angle) * velocity;
+                const y = Math.sin(angle) * velocity;
+                
+                particle.animate([
+                    { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                    { transform: `translate(${x}px, ${y}px) scale(0)`, opacity: 0 }
+                ], {
+                    duration: 1000,
+                    easing: 'cubic-bezier(0.4, 0, 0.6, 1)'
+                }).onfinish = () => particle.remove();
+            }
+        }
+
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerEl.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+            if (timeLeft <= 30) {
+                timerEl.classList.add('warning');
+            }
+
+            if (timeLeft <= 0) {
+                triggerExplosion();
+                gameOver(false, "⏰ TEMPO ESGOTADO! 💥 A bomba explodiu! Missão fracassada!");
+                return;
+            }
+
+            timeLeft--;
+        }
+
+        function startTimer() {
+            gameTimer = setInterval(updateTimer, 1000);
+            updateTimer();
+        }
+
+        function checkAnswer() {
+            if (!gameActive) return;
+
+            const userAnswer = parseInt(inputEl.value);
+            
+            if (isNaN(userAnswer)) {
+                showMessage("⚠️ Digite um número válido para continuar!", "error");
+                inputEl.focus();
+                return;
+            }
+
+            if (userAnswer === correctDeterminant) {
+                gameOver(true, "🎉 MISSÃO CUMPRIDA! Bomba desarmada com sucesso! Você salvou o dia!");
+            } else {
+                triggerExplosion();
+                gameOver(false, `💥 FALHA CRÍTICA! Cálculo incorreto! O determinante correto era ${correctDeterminant}`);
+            }
+        }
+
+        function showMessage(text, type = "") {
+            messageEl.textContent = text;
+            messageEl.className = `message ${type}`;
+            
+            // Efeito de digitação para mensagens importantes
+            if (type === 'success' || type === 'error') {
+                messageEl.style.opacity = '0';
+                setTimeout(() => {
+                    messageEl.style.transition = 'opacity 0.5s ease';
+                    messageEl.style.opacity = '1';
+                }, 100);
+            }
+        }
+
+        function gameOver(success, message) {
+            gameActive = false;
+            clearInterval(gameTimer);
+            
+            if (success) {
+                bombEl.classList.remove('glow-effect');
+                bombEl.classList.add('defused');
+                showMessage(message, "success");
+                cutAllWires();
+                createSuccessParticles();
+            } else {
+                showMessage(message, "error");
+                cutRandomWire();
+            }
+
+            cutButtonEl.disabled = true;
+            inputEl.disabled = true;
+            
+            setTimeout(() => {
+                actionButtonsEl.style.display = 'flex';
+            }, 1000);
+        }
+
+        function createSuccessParticles() {
+            const bombRect = bombEl.getBoundingClientRect();
+            const centerX = bombRect.left + bombRect.width / 2;
+            const centerY = bombRect.top + bombRect.height / 2;
+
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'success-particle';
+                particle.style.position = 'fixed';
+                particle.style.left = centerX + (Math.random() - 0.5) * 200 + 'px';
+                particle.style.top = centerY + (Math.random() - 0.5) * 200 + 'px';
+                particle.style.animationDelay = Math.random() * 2 + 's';
+                
+                document.body.appendChild(particle);
+                
+                setTimeout(() => particle.remove(), 4000);
+            }
+        }
+
+        function cutAllWires() {
+            const wires = [redWireEl, blueWireEl, greenWireEl];
+            wires.forEach((wire, index) => {
+                setTimeout(() => {
+                    wire.classList.add('cut');
+                    wire.style.transform += ' translateY(5px)';
+                }, (index + 1) * 300);
+            });
+        }
+
+        function cutRandomWire() {
+            const wires = [redWireEl, blueWireEl, greenWireEl];
+            const randomWire = wires[Math.floor(Math.random() * wires.length)];
+            setTimeout(() => {
+                randomWire.classList.add('cut');
+                randomWire.style.transform += ' translateY(5px)';
+            }, 500);
+        }
+
+        // Event Listeners melhorados
+        cutButtonEl.addEventListener('click', checkAnswer);
+        
+        inputEl.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        // Efeito sonoro simulado nos botões
+        document.querySelectorAll('button').forEach(button => {
+            button.addEventListener('click', function() {
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 150);
+            });
+        });
+
+        // Auto-foco no input quando o jogo inicia
+        function focusInput() {
+            if (gameActive && !inputEl.disabled) {
+                inputEl.focus();
+            }
+        }
+
+        // Inicializar
+        setTimeout(() => {
+            displayMatrix();
+        }, 500);
+    
+
+
+
+// Função para atualizar o cronômetro dentro da bomba
+function updateTimerDisplay(seconds) {
+  const bombTimerEl = document.getElementById("timer");
+  if (!bombTimerEl) return;
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  bombTimerEl.textContent = `${m}:${s.toString().padStart(2, "0")}`;
+  
+  // Efeito quando tempo < 30s
+  if (seconds <= 30) {
+    bombTimerEl.classList.add("urgent");
+  } else {
+    bombTimerEl.classList.remove("urgent");
+  }
+}
+
+// Exemplo de loop de timer (substitua pelo seu real se já existir)
+if (typeof timeLeft === "undefined") {
+  let timeLeft = 180;
+  const timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay(timeLeft);
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      endGame(false);
+    }
+  }, 1000);
+}
+
+</script>
+</body>
+</html>
